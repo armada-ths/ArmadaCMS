@@ -89,14 +89,17 @@ Manage the exhibitor menu under **Fair & events > Lounge catalogue**, and review
 
 ## Database migrations
 
-Schema changes live in [`supabase/migrations/`](supabase/migrations/). The hosted Supabase GitHub integration applies migrations to its tracked branches; local changes are validated with the pinned CLI:
+Schema changes live in [`supabase/migrations/`](supabase/migrations/). The hosted Supabase GitHub integration applies migrations to its tracked branches.
+
+To apply pending migrations to the local Docker database, start the local stack and run this from the ArmadaCMS repository root on the host. The CLI applies the pending SQL files to the existing database.
 
 ```bash
-pnpx supabase@2.118.0 db diff -f <migration-name>
-pnpx supabase@2.118.0 db reset --local
+pnpx supabase@2.118.0 migration up --local
 ```
 
-`db reset` replaces local database data with the migrations and [`supabase/seed.sql`](supabase/seed.sql). The non-production seed provides roles, feature flags and an `admin` / `admin` account; never use these credentials in production.
+When developing a new schema change, `pnpx supabase@2.118.0 db diff -f <migration-name>` generates a new SQL file from local schema changes. Use a short name without a timestamp or `.sql` extension and review the generated SQL.
+
+To test a clean rebuild on a disposable local database, run `pnpx supabase@2.118.0 db reset --local`. This replaces local data by replaying the migrations and [`supabase/seed.sql`](supabase/seed.sql). The non-production seed provides roles, feature flags and an `admin` / `admin` account. Use these credentials only in local development.
 
 ## VS Code workspace and launches
 
@@ -194,7 +197,7 @@ See the [Terraform guide](infra/terraform/README.md) for layout and shared conve
 
 1. Create a model in `models/` with GORM struct tags and camelCase JSON tags.
 2. Write a SQL migration in `supabase/migrations/` for the schema change.
-3. Validate the migration with a local Supabase reset.
+3. Validate the migration with a Supabase reset on a disposable local database.
 4. Create a controller in `Controllers/` following existing CRUD patterns.
 5. Add routes in `main.go` (public for reads, protected for writes).
 6. Create `List`, `Create`, `Edit` components in `frontend/src/components/{Resource}/`. Use the shared `ResourceList` shell for search. Apply `utils.ApplySearch` to the list query with explicit searchable columns and `filter.q`, then use `utils.ApplyColumnFilters` for exact values in public scalar model fields. Count the filtered query before pagination. Column filters accept JSON field names or database column names; timestamps use ISO 8601 with a timezone.
