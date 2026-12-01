@@ -274,9 +274,20 @@ func TestEventroRecruitmentTypeDatabaseFlow(t *testing.T) {
 	sync("Project Group")
 	checkPublicType(models.RecruitmentTypePG)
 
-	saveCMS := func(fields string, wantStatus int) {
+	saveCMS := func(variant json.RawMessage, wantStatus int) {
 		t.Helper()
-		req := httptest.NewRequest(http.MethodPut, "/recruitmentperiods", bytes.NewBufferString(fields))
+		payload := map[string]any{
+			"name": incoming.Name, "link": buildRecruitmentLink(incoming.ID),
+			"startDate": incoming.OpenedAt, "endDate": incoming.ClosedAt,
+		}
+		if variant != nil {
+			payload["recruitmentType"] = variant
+		}
+		body, err := json.Marshal(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodPut, "/recruitmentperiods", bytes.NewReader(body))
 		req = mux.SetURLVars(req, map[string]string{"id": fmt.Sprint(id)})
 		response := httptest.NewRecorder()
 		UpdateRecruitmentPeriod(response, req)
@@ -284,10 +295,10 @@ func TestEventroRecruitmentTypeDatabaseFlow(t *testing.T) {
 			t.Fatalf("save: %d %s", response.Code, response.Body.String())
 		}
 	}
-	saveCMS(`{"name":"Project Group","recruitmentType":"invalid"}`, http.StatusBadRequest)
-	saveCMS(`{"name":"Project Group"}`, http.StatusOK)
+	saveCMS(json.RawMessage(`"invalid"`), http.StatusBadRequest)
+	saveCMS(nil, http.StatusOK)
 	checkPublicType(models.RecruitmentTypePG)
-	saveCMS(`{"name":"Project Group","recruitmentType":"ot"}`, http.StatusOK)
+	saveCMS(json.RawMessage(`"ot"`), http.StatusOK)
 	sync("Host recruitment")
 	checkPublicType(models.RecruitmentTypeOT)
 	state, err := loadEventroSyncState(database, "recruitmentperiods", id)
@@ -310,7 +321,7 @@ func TestEventroRecruitmentTypeDatabaseFlow(t *testing.T) {
 	checkPublicType(models.RecruitmentTypeHost)
 	sync("Operations Team")
 	checkPublicType(models.RecruitmentTypeOT)
-	saveCMS(`{"name":"Operations Team","recruitmentType":null}`, http.StatusOK)
+	saveCMS(json.RawMessage(`null`), http.StatusOK)
 	sync("Project Group")
 	checkPublicType("")
 }

@@ -192,11 +192,13 @@ func UpdateRecruitmentPeriod(w http.ResponseWriter, r *http.Request) {
 	}
 
 	updates := map[string]interface{}{
-		"eventro_id": trimStringPointer(payload.EventroID),
 		"name":       strings.TrimSpace(payload.Name),
 		"link":       strings.TrimSpace(payload.Link),
 		"start_date": startDate,
 		"end_date":   endDate,
+	}
+	if _, provided := rawUpdates["eventroId"]; provided {
+		updates["eventro_id"] = trimStringPointer(payload.EventroID)
 	}
 
 	if _, provided := rawUpdates["recruitmentType"]; provided {
