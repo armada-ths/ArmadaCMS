@@ -30,6 +30,7 @@ The website uses `logoThumbnail` for Eventro logos while retaining `logoFreesize
 
 - Eventro member export has no stable person ID. Existing name-derived matching remains in use; a name change can require manual reconciliation. When a member appears in several ordered security groups, the first occurrence determines imported rank.
 - Optional archived event fields are omitted from comparison; explicit null values for active custom fields can clear an unmodified CMS value. Unknown field types are ignored.
+- Recruitment period names in Eventro are matched against English and Swedish labels and abbreviations. A name with no clear match leaves the page variant unset on import and preserves the existing variant on later syncs.
 - Missing recruitment team information is not interpreted as an instruction to clear a team.
 - Record creation and existing publication behavior remain as before. Conflict review is not a publication approval queue, and synchronization is still manually initiated.
 

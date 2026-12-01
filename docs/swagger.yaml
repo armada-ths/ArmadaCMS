@@ -227,7 +227,44 @@ definitions:
         type: string
       nameSv:
         type: string
+      recruitmentType:
+        allOf:
+        - $ref: '#/definitions/models.RecruitmentType'
+        enum:
+        - host
+        - ot
+        - pg
       startDate:
+        type: string
+    type: object
+  controllers.recruitmentResponse:
+    properties:
+      end_date:
+        type: string
+      groupNamesSv:
+        additionalProperties:
+          type: string
+        type: object
+      groups:
+        additionalProperties:
+          items:
+            $ref: '#/definitions/controllers.recruitmentRoleResponse'
+          type: array
+        type: object
+      link:
+        type: string
+      name:
+        type: string
+      nameSv:
+        type: string
+      recruitmentType:
+        allOf:
+        - $ref: '#/definitions/models.RecruitmentType'
+        enum:
+        - host
+        - ot
+        - pg
+      start_date:
         type: string
     type: object
   controllers.recruitmentRolePayload:
@@ -246,6 +283,17 @@ definitions:
         type: integer
       team_id:
         type: integer
+    type: object
+  controllers.recruitmentRoleResponse:
+    properties:
+      description:
+        type: string
+      descriptionSv:
+        type: string
+      name:
+        type: string
+      nameSv:
+        type: string
     type: object
   controllers.userBody:
     properties:
@@ -770,6 +818,13 @@ definitions:
         type: string
       nameSv:
         type: string
+      recruitmentType:
+        allOf:
+        - $ref: '#/definitions/models.RecruitmentType'
+        enum:
+        - host
+        - ot
+        - pg
       roles:
         items:
           $ref: '#/definitions/models.RecruitmentRole'
@@ -802,6 +857,16 @@ definitions:
       team_id:
         type: integer
     type: object
+  models.RecruitmentType:
+    enum:
+    - host
+    - ot
+    - pg
+    type: string
+    x-enum-varnames:
+    - RecruitmentTypeHost
+    - RecruitmentTypeOT
+    - RecruitmentTypePG
   models.Role:
     properties:
       id:
@@ -3951,10 +4016,8 @@ paths:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/models.RecruitmentPeriod'
-            type: array
-      summary: Get active recruitment
+            $ref: '#/definitions/controllers.recruitmentResponse'
+      summary: Get the selected recruitment period
       tags:
       - public
   /recruitmentperiods:

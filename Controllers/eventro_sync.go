@@ -77,7 +77,7 @@ var eventroResourceSpecs = map[string]eventroResourceSpec{
 	"events":             {func() any { return &models.Event{} }, []string{"name", "description", "eventStart", "eventEnd", "registrationEnd", "eventMaxCapacity", "location", "food", "openTo", "mapUrl", "signupLink", "registrationRequired"}, []string{"events"}},
 	"profiles":           {func() any { return &models.Profile{} }, []string{"name", "rank", "title", "email", "photo"}, []string{"organization"}},
 	"fairdates":          {func() any { return &models.FairDateConfig{} }, []string{"description", "fairDays", "irStart", "irEnd", "irAcceptance", "frStart", "frEnd", "eventsStart"}, []string{"dates"}},
-	"recruitmentperiods": {func() any { return &models.RecruitmentPeriod{} }, []string{"name", "link", "startDate", "endDate"}, []string{"recruitment", "organization"}},
+	"recruitmentperiods": {func() any { return &models.RecruitmentPeriod{} }, []string{"name", "link", "startDate", "endDate", "recruitmentType"}, []string{"recruitment", "organization"}},
 	"recruitmentroles":   {func() any { return &models.RecruitmentRole{} }, []string{"name", "description", "team_id", "recruitmentId"}, []string{"recruitment", "organization"}},
 }
 
@@ -176,15 +176,15 @@ func saveEventroSyncStateWithAudit(tx *gorm.DB, r *http.Request, before models.E
 
 // syncEventroRecordWithAudit runs inside the caller's transaction and updates only
 // the allowlisted import fields. Source state and audited content commit together.
-func syncEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, incoming any, identityColumn, identity string, fallback map[string]any, fields []string) (uint, bool, bool, error) {
+func syncEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, incoming any, identityColumn, identity string, fallback map[string]any, fields []string, preserveOmitted ...string) (uint, bool, bool, error) {
 	if err := beginEventroImport(tx, resource, identity); err != nil {
 		return 0, false, false, err
 	}
-	return mergeEventroRecordWithAudit(tx, r, resource, incoming, identityColumn, identity, fallback, fields)
+	return mergeEventroRecordWithAudit(tx, r, resource, incoming, identityColumn, identity, fallback, fields, preserveOmitted...)
 }
 
 // The caller has acquired the sync lock and checked the source identity.
-func mergeEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, incoming any, identityColumn, identity string, fallback map[string]any, fields []string) (uint, bool, bool, error) {
+func mergeEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, incoming any, identityColumn, identity string, fallback map[string]any, fields []string, preserveOmitted ...string) (uint, bool, bool, error) {
 	spec := eventroResourceSpecs[resource]
 	existing := spec.newModel()
 	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where(identityColumn+" = ?", identity).First(existing).Error
@@ -202,12 +202,16 @@ func mergeEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, 
 	if fields == nil {
 		fields = spec.fields
 	}
+	source := eventroStructValues(incoming, fields)
+	for _, field := range preserveOmitted {
+		delete(source, field)
+	}
 	if isNew {
 		if err := tx.Omit(clause.Associations).Create(incoming).Error; err != nil {
 			return 0, false, false, err
 		}
 		id := uint(reflect.Indirect(reflect.ValueOf(incoming)).FieldByName("ID").Uint())
-		state := models.EventroSyncState{Resource: resource, RecordID: id, FairID: r.URL.Query().Get("fairId"), Source: eventroStructValues(incoming, fields), Overrides: map[string]bool{}, Conflicts: map[string]bool{}, UnmappedProducts: []models.EventroOrderedProduct{}}
+		state := models.EventroSyncState{Resource: resource, RecordID: id, FairID: r.URL.Query().Get("fairId"), Source: source, Overrides: map[string]bool{}, Conflicts: map[string]bool{}, UnmappedProducts: []models.EventroOrderedProduct{}}
 		if err := saveEventroSyncStateWithAudit(tx, r, models.EventroSyncState{}, &state); err != nil {
 			return 0, false, false, err
 		}
@@ -221,7 +225,7 @@ func mergeEventroRecordWithAudit(tx *gorm.DB, r *http.Request, resource string, 
 	stateJSON, _ := json.Marshal(state)
 	var stateBefore models.EventroSyncState
 	_ = json.Unmarshal(stateJSON, &stateBefore)
-	updates := mergeEventroValues(eventroStructValues(existing, spec.fields), eventroStructValues(incoming, fields), &state, false)
+	updates := mergeEventroValues(eventroStructValues(existing, spec.fields), source, &state, false, preserveOmitted...)
 	beforeJSON, _ := json.Marshal(existing)
 	identityJSON, _ := json.Marshal(identity)
 	identityName := map[string]string{"eventro_id": "eventroId", "eventro_role_id": "eventroRoleId", "eventro_key": "eventro_key"}[identityColumn]

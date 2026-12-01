@@ -8,9 +8,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"ArmadaCMS/main/db"
 	"ArmadaCMS/main/models"
@@ -44,13 +46,14 @@ type recruitmentRoleResponse struct {
 }
 
 type recruitmentResponse struct {
-	NameSv       *string                              `json:"nameSv,omitempty"`
-	GroupNamesSv map[string]string                    `json:"groupNamesSv,omitempty"`
-	Name         string                               `json:"name"`
-	Link         string                               `json:"link"`
-	StartDate    string                               `json:"start_date"`
-	EndDate      string                               `json:"end_date"`
-	Groups       map[string][]recruitmentRoleResponse `json:"groups"`
+	RecruitmentType *models.RecruitmentType              `json:"recruitmentType" enums:"host,ot,pg"`
+	NameSv          *string                              `json:"nameSv,omitempty"`
+	GroupNamesSv    map[string]string                    `json:"groupNamesSv,omitempty"`
+	Name            string                               `json:"name"`
+	Link            string                               `json:"link"`
+	StartDate       string                               `json:"start_date"`
+	EndDate         string                               `json:"end_date"`
+	Groups          map[string][]recruitmentRoleResponse `json:"groups"`
 }
 
 // FetchRecruitmentsEventro syncs recruitment data from the Eventro API.
@@ -90,12 +93,11 @@ func FetchRecruitmentsEventro(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(message))
 }
 
-// GetRecruitment returns all active recruitment periods with their roles,
-// filtered to only include open periods.
-// @Summary Get active recruitment
+// GetRecruitment returns the selected recruitment period with its roles.
+// @Summary Get the selected recruitment period
 // @Tags public
 // @Produce json
-// @Success 200 {array} models.RecruitmentPeriod
+// @Success 200 {object} recruitmentResponse
 // @Router /recruitment [get]
 func GetRecruitment(w http.ResponseWriter, r *http.Request) {
 	var periods []models.RecruitmentPeriod
@@ -194,8 +196,47 @@ func upsertRecruitmentPeriod(tx *gorm.DB, r *http.Request, incoming eventroRecru
 	if id == "" || !validEventroTimestamp(incoming.OpenedAt) || !validEventroTimestamp(incoming.ClosedAt) {
 		return 0, false, false, fmt.Errorf("invalid recruitment identity or dates")
 	}
-	period := models.RecruitmentPeriod{EventroID: &id, Name: strings.TrimSpace(incoming.Name), Link: buildRecruitmentLink(id), StartDate: parseEventroTime(incoming.OpenedAt), EndDate: parseEventroTime(incoming.ClosedAt)}
+	period := models.RecruitmentPeriod{
+		EventroID:       &id,
+		Name:            strings.TrimSpace(incoming.Name),
+		Link:            buildRecruitmentLink(id),
+		StartDate:       parseEventroTime(incoming.OpenedAt),
+		EndDate:         parseEventroTime(incoming.ClosedAt),
+		RecruitmentType: inferRecruitmentType(incoming.Name),
+	}
+	if period.RecruitmentType == nil {
+		return syncEventroRecordWithAudit(tx, r, "recruitmentperiods", &period, "eventro_id", id, nil, nil, "recruitmentType")
+	}
 	return syncEventroRecordWithAudit(tx, r, "recruitmentperiods", &period, "eventro_id", id, nil, nil)
+}
+
+func inferRecruitmentType(name string) *models.RecruitmentType {
+	words := strings.FieldsFunc(strings.ToLower(name), func(char rune) bool {
+		return !unicode.IsLetter(char) && !unicode.IsNumber(char)
+	})
+	normalized := " " + strings.Join(words, " ") + " "
+
+	var match *models.RecruitmentType
+	for _, candidate := range []struct {
+		value models.RecruitmentType
+		terms []string
+	}{
+		{models.RecruitmentTypeHost, []string{"host", "hosts", "värd", "värdar", "värdrekrytering"}},
+		{models.RecruitmentTypeOT, []string{"operations team", "ot"}},
+		{models.RecruitmentTypePG, []string{"project group", "projektgruppen", "projektgrupp", "pg"}},
+	} {
+		if !slices.ContainsFunc(candidate.terms, func(term string) bool {
+			return strings.Contains(normalized, " "+term+" ")
+		}) {
+			continue
+		}
+		if match != nil {
+			return nil
+		}
+		value := candidate.value
+		match = &value
+	}
+	return match
 }
 
 func upsertRecruitmentRole(tx *gorm.DB, r *http.Request, periodID uint, incoming eventroRecruitmentRoleDetail) (bool, bool, error) {
@@ -411,12 +452,13 @@ func mapRecruitmentPeriodToResponse(period models.RecruitmentPeriod) recruitment
 	}
 
 	return recruitmentResponse{
-		Name:         period.Name,
-		NameSv:       period.NameSv,
-		GroupNamesSv: groupNamesSv,
-		Link:         period.Link,
-		StartDate:    startDate,
-		EndDate:      endDate,
-		Groups:       groups,
+		RecruitmentType: period.RecruitmentType,
+		Name:            period.Name,
+		NameSv:          period.NameSv,
+		GroupNamesSv:    groupNamesSv,
+		Link:            period.Link,
+		StartDate:       startDate,
+		EndDate:         endDate,
+		Groups:          groups,
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"ArmadaCMS/main/models"
 	"ArmadaCMS/main/utils"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -18,12 +19,13 @@ import (
 )
 
 type recruitmentPeriodPayload struct {
-	NameSv    *string `json:"nameSv"`
-	EventroID *string `json:"eventroId"`
-	Name      string  `json:"name"`
-	Link      string  `json:"link"`
-	StartDate *string `json:"startDate"`
-	EndDate   *string `json:"endDate"`
+	RecruitmentType *models.RecruitmentType `json:"recruitmentType" enums:"host,ot,pg"`
+	NameSv          *string                 `json:"nameSv"`
+	EventroID       *string                 `json:"eventroId"`
+	Name            string                  `json:"name"`
+	Link            string                  `json:"link"`
+	StartDate       *string                 `json:"startDate"`
+	EndDate         *string                 `json:"endDate"`
 }
 
 // GetRecruitmentPeriods returns a paginated list of recruitment periods.
@@ -126,13 +128,19 @@ func CreateRecruitmentPeriod(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if payload.RecruitmentType != nil && !payload.RecruitmentType.Valid() {
+		http.Error(w, "Invalid recruitmentType", http.StatusBadRequest)
+		return
+	}
+
 	item := models.RecruitmentPeriod{
-		EventroID: trimStringPointer(payload.EventroID),
-		Name:      strings.TrimSpace(payload.Name),
-		NameSv:    trimStringPointer(payload.NameSv),
-		Link:      strings.TrimSpace(payload.Link),
-		StartDate: startDate,
-		EndDate:   endDate,
+		RecruitmentType: payload.RecruitmentType,
+		EventroID:       trimStringPointer(payload.EventroID),
+		Name:            strings.TrimSpace(payload.Name),
+		NameSv:          trimStringPointer(payload.NameSv),
+		Link:            strings.TrimSpace(payload.Link),
+		StartDate:       startDate,
+		EndDate:         endDate,
 	}
 
 	if err := createWithAudit(r, "recruitmentperiods", &item, func(tx *gorm.DB) error {
@@ -163,12 +171,7 @@ func CreateRecruitmentPeriod(w http.ResponseWriter, r *http.Request) {
 func UpdateRecruitmentPeriod(w http.ResponseWriter, r *http.Request) {
 	id := mux.Vars(r)["id"]
 
-	var item models.RecruitmentPeriod
-	if err := db.DB.First(&item, id).Error; err != nil {
-		http.Error(w, "Not found", http.StatusNotFound)
-		return
-	}
-
+	var item, before models.RecruitmentPeriod
 	var payload recruitmentPeriodPayload
 	rawUpdates, err := decodeWithFields(r.Body, &payload)
 	if err != nil {
@@ -196,13 +199,28 @@ func UpdateRecruitmentPeriod(w http.ResponseWriter, r *http.Request) {
 		"end_date":   endDate,
 	}
 
+	if _, provided := rawUpdates["recruitmentType"]; provided {
+		if payload.RecruitmentType != nil && !payload.RecruitmentType.Valid() {
+			http.Error(w, "Invalid recruitmentType", http.StatusBadRequest)
+			return
+		}
+		updates["recruitment_type"] = payload.RecruitmentType
+	}
+
 	mergeJSONTranslations(rawUpdates, &payload, updates)
-	before := item
-	if err := updateWithAudit(r, "recruitmentperiods", id, before, &item, func(tx *gorm.DB) error {
+	if err := updateWithAudit(r, "recruitmentperiods", id, &before, &item, func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&item, id).Error; err != nil {
+			return err
+		}
+		before = item
 		return tx.Model(&item).Updates(updates).Error
 	}, func(tx *gorm.DB) error {
-		return tx.Preload("Roles").Preload("Roles.Team").First(&item, id).Error
+		return tx.Preload("Roles").Preload("Roles.Team").First(&item, item.ID).Error
 	}, "recruitment"); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			http.Error(w, "Not found", http.StatusNotFound)
+			return
+		}
 		http.Error(w, "Update failed", http.StatusInternalServerError)
 		return
 	}
