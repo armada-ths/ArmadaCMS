@@ -4562,15 +4562,12 @@ const docTemplate = `{
                 "tags": [
                     "public"
                 ],
-                "summary": "Get active recruitment",
+                "summary": "Get the selected recruitment period",
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.RecruitmentPeriod"
-                            }
+                            "$ref": "#/definitions/controllers.recruitmentResponse"
                         }
                     }
                 }
@@ -6559,7 +6556,66 @@ const docTemplate = `{
                 "nameSv": {
                     "type": "string"
                 },
+                "recruitmentType": {
+                    "enum": [
+                        "host",
+                        "ot",
+                        "pg"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.RecruitmentType"
+                        }
+                    ]
+                },
                 "startDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "controllers.recruitmentResponse": {
+            "type": "object",
+            "properties": {
+                "end_date": {
+                    "type": "string"
+                },
+                "groupNamesSv": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "groups": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/definitions/controllers.recruitmentRoleResponse"
+                        }
+                    }
+                },
+                "link": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nameSv": {
+                    "type": "string"
+                },
+                "recruitmentType": {
+                    "enum": [
+                        "host",
+                        "ot",
+                        "pg"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.RecruitmentType"
+                        }
+                    ]
+                },
+                "start_date": {
                     "type": "string"
                 }
             }
@@ -6587,6 +6643,23 @@ const docTemplate = `{
                 },
                 "team_id": {
                     "type": "integer"
+                }
+            }
+        },
+        "controllers.recruitmentRoleResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "descriptionSv": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "nameSv": {
+                    "type": "string"
                 }
             }
         },
@@ -7379,6 +7452,18 @@ const docTemplate = `{
                 "nameSv": {
                     "type": "string"
                 },
+                "recruitmentType": {
+                    "enum": [
+                        "host",
+                        "ot",
+                        "pg"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.RecruitmentType"
+                        }
+                    ]
+                },
                 "roles": {
                     "type": "array",
                     "items": {
@@ -7426,6 +7511,19 @@ const docTemplate = `{
                     "type": "integer"
                 }
             }
+        },
+        "models.RecruitmentType": {
+            "type": "string",
+            "enum": [
+                "host",
+                "ot",
+                "pg"
+            ],
+            "x-enum-varnames": [
+                "RecruitmentTypeHost",
+                "RecruitmentTypeOT",
+                "RecruitmentTypePG"
+            ]
         },
         "models.Role": {
             "type": "object",

@@ -2,15 +2,33 @@ package models
 
 import "time"
 
+type RecruitmentType string
+
+const (
+	RecruitmentTypeHost RecruitmentType = "host"
+	RecruitmentTypeOT   RecruitmentType = "ot"
+	RecruitmentTypePG   RecruitmentType = "pg"
+)
+
+func (value RecruitmentType) Valid() bool {
+	switch value {
+	case RecruitmentTypeHost, RecruitmentTypeOT, RecruitmentTypePG:
+		return true
+	default:
+		return false
+	}
+}
+
 type RecruitmentPeriod struct {
-	ID        uint              `gorm:"primaryKey;autoIncrement;column:id;not null" json:"id"`
-	EventroID *string           `gorm:"column:eventro_id;uniqueIndex" json:"eventroId,omitempty"`
-	Name      string            `gorm:"column:name;not null;default:''" json:"name"`
-	NameSv    *string           `gorm:"column:name_sv" json:"nameSv,omitempty"`
-	Link      string            `gorm:"column:link;not null;default:''" json:"link"`
-	StartDate *time.Time        `gorm:"column:start_date" json:"startDate,omitempty"`
-	EndDate   *time.Time        `gorm:"column:end_date" json:"endDate,omitempty"`
-	Roles     []RecruitmentRole `gorm:"foreignKey:RecruitmentID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"roles,omitempty"`
+	RecruitmentType *RecruitmentType  `gorm:"column:recruitment_type" json:"recruitmentType" enums:"host,ot,pg"`
+	ID              uint              `gorm:"primaryKey;autoIncrement;column:id;not null" json:"id"`
+	EventroID       *string           `gorm:"column:eventro_id;uniqueIndex" json:"eventroId,omitempty"`
+	Name            string            `gorm:"column:name;not null;default:''" json:"name"`
+	NameSv          *string           `gorm:"column:name_sv" json:"nameSv,omitempty"`
+	Link            string            `gorm:"column:link;not null;default:''" json:"link"`
+	StartDate       *time.Time        `gorm:"column:start_date" json:"startDate,omitempty"`
+	EndDate         *time.Time        `gorm:"column:end_date" json:"endDate,omitempty"`
+	Roles           []RecruitmentRole `gorm:"foreignKey:RecruitmentID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"roles,omitempty"`
 }
 
 type RecruitmentRole struct {

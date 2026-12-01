@@ -67,6 +67,7 @@ const fieldLabels: Record<string, string> = {
   endDate: "Closes",
   team_id: "Team ID",
   recruitmentId: "Recruitment period ID",
+  recruitmentType: "Page variant",
 };
 
 type ReviewField = {

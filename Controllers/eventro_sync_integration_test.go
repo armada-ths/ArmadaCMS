@@ -7,12 +7,14 @@ import (
 	"ArmadaCMS/main/utils"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"testing"
 
+	"github.com/gorilla/mux"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -224,4 +226,102 @@ func TestEventroReviewDatabaseFlow(t *testing.T) {
 	if count != 2 {
 		t.Fatal("fair sync deleted another configuration")
 	}
+}
+
+func TestEventroRecruitmentTypeDatabaseFlow(t *testing.T) {
+	database := eventroSyncTestDatabase(t)
+	incoming := eventroRecruitmentResponse{
+		ID:       "recruitment-of-the-year",
+		OpenedAt: "2000-01-01T00:00:00Z",
+		ClosedAt: "2099-12-01T00:00:00Z",
+	}
+	sync := func(name string) uint {
+		t.Helper()
+		incoming.Name = name
+		var periodID uint
+		if err := database.Transaction(func(tx *gorm.DB) error {
+			var err error
+			periodID, _, _, err = upsertRecruitmentPeriod(tx, httptest.NewRequest(http.MethodGet, "/eventrorecruitments", nil), incoming)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return periodID
+	}
+	checkPublicType := func(want models.RecruitmentType) {
+		t.Helper()
+		response := httptest.NewRecorder()
+		GetRecruitment(response, httptest.NewRequest(http.MethodGet, "/recruitment", nil))
+		var result recruitmentResponse
+		if err := json.Unmarshal(response.Body.Bytes(), &result); response.Code != http.StatusOK || err != nil {
+			t.Fatalf("public API: %d %s (%v)", response.Code, response.Body.String(), err)
+		}
+		if want == "" {
+			if result.RecruitmentType != nil {
+				t.Fatalf("got recruitmentType %q, want null", *result.RecruitmentType)
+			}
+		} else if result.RecruitmentType == nil || *result.RecruitmentType != want {
+			t.Fatalf("expected public variant %q, got %s", want, response.Body.String())
+		}
+	}
+
+	id := sync("Armada recruitment")
+	checkPublicType("")
+	sync("Host recruitment")
+	checkPublicType(models.RecruitmentTypeHost)
+	sync("Host and OT")
+	checkPublicType(models.RecruitmentTypeHost)
+	sync("Project Group")
+	checkPublicType(models.RecruitmentTypePG)
+
+	saveCMS := func(variant json.RawMessage, wantStatus int) {
+		t.Helper()
+		payload := map[string]any{
+			"name": incoming.Name, "link": buildRecruitmentLink(incoming.ID),
+			"startDate": incoming.OpenedAt, "endDate": incoming.ClosedAt,
+		}
+		if variant != nil {
+			payload["recruitmentType"] = variant
+		}
+		body, err := json.Marshal(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodPut, "/recruitmentperiods", bytes.NewReader(body))
+		req = mux.SetURLVars(req, map[string]string{"id": fmt.Sprint(id)})
+		response := httptest.NewRecorder()
+		UpdateRecruitmentPeriod(response, req)
+		if response.Code != wantStatus {
+			t.Fatalf("save: %d %s", response.Code, response.Body.String())
+		}
+	}
+	saveCMS(json.RawMessage(`"invalid"`), http.StatusBadRequest)
+	saveCMS(nil, http.StatusOK)
+	checkPublicType(models.RecruitmentTypePG)
+	saveCMS(json.RawMessage(`"ot"`), http.StatusOK)
+	sync("Host recruitment")
+	checkPublicType(models.RecruitmentTypeOT)
+	state, err := loadEventroSyncState(database, "recruitmentperiods", id)
+	if err != nil || !state.Overrides["recruitmentType"] || !state.Conflicts["recruitmentType"] {
+		t.Fatalf("manual variant not protected in review: %+v (%v)", state, err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/eventrosyncreview", bytes.NewBufferString(fmt.Sprintf(
+		`{"resource":"recruitmentperiods","recordId":%d,"field":"recruitmentType","cms":"ot","eventro":"host","choice":"eventro"}`, id)))
+	token, err := utils.GenerateAccessToken(0, nil, []string{"eventrosync.access", "recruitmentperiods.edit"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	response := httptest.NewRecorder()
+	auth.Middleware(auth.RequirePermission("eventrosync.access", ResolveEventroSyncReview)).ServeHTTP(response, req)
+	if response.Code != http.StatusOK {
+		t.Fatalf("use Eventro: %d %s", response.Code, response.Body.String())
+	}
+	checkPublicType(models.RecruitmentTypeHost)
+	sync("Operations Team")
+	checkPublicType(models.RecruitmentTypeOT)
+	saveCMS(json.RawMessage(`null`), http.StatusOK)
+	sync("Project Group")
+	checkPublicType("")
 }
