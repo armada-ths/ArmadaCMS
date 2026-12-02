@@ -56,6 +56,10 @@ import { HighlightCardEdit } from "./components/HighlightCard/HighlightCardEdit"
 import { RoleList } from "./components/Role/RoleList";
 import { RoleCreate } from "./components/Role/RoleCreate";
 import { RoleEdit } from "./components/Role/RoleEdit";
+import {
+  RecruitmentPageContentEdit,
+  RecruitmentPageContentList,
+} from "./components/RecruitmentPageContent/RecruitmentPageContent";
 import { RecruitmentPeriodList } from "./components/RecruitmentPeriod/RecruitmentPeriodList";
 import { RecruitmentPeriodCreate } from "./components/RecruitmentPeriod/RecruitmentPeriodCreate";
 import { RecruitmentPeriodEdit } from "./components/RecruitmentPeriod/RecruitmentPeriodEdit";
@@ -240,6 +244,13 @@ export const App = () => (
       list={RoleList}
       create={RoleCreate}
       edit={RoleEdit}
+    />
+
+    <Resource
+      name="recruitment-page-contents"
+      options={{ label: RESOURCE_LABELS["recruitment-page-contents"] }}
+      list={RecruitmentPageContentList}
+      edit={RecruitmentPageContentEdit}
     />
 
     <Resource

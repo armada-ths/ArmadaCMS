@@ -79,7 +79,9 @@ export const authProvider: AuthProvider = {
     const group =
       resource === "lounge-items" || resource === "lounge-categories"
         ? "lounge-catalogue"
-        : resource;
+        : resource === "recruitment-page-contents"
+          ? "recruitmentperiods"
+          : resource;
     const permissionKey = `${group}.${mappedAction}`;
     return hasPerm(permissions, permissionKey);
   },

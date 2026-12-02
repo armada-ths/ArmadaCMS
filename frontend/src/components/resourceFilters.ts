@@ -182,6 +182,7 @@ export const RESOURCE_FILTERS: Record<ResourceName, ResourceFilter[]> = {
     text("title_sv", "Title (Swedish)"),
     number("sort_order", "Sort order"),
   ],
+  "recruitment-page-contents": [],
   recruitmentperiods: [
     id,
     name,
