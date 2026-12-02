@@ -15,12 +15,11 @@ import (
 // @Success 200 {array} models.OrganizationGroup
 // @Router /organization [get]
 func GetOrganizationEndpoint(w http.ResponseWriter, r *http.Request) {
-	// Create a sample organization (in production, you would fetch from database)
-	// orgGroups := models.GetOrganizationGroups()
-
 	var profiles []models.Profile
-	query := db.DB.Model(&models.Profile{})
-	query.Preload("Team").Find(&profiles)
+	if err := db.DB.WithContext(r.Context()).Preload("Team").Find(&profiles).Error; err != nil {
+		http.Error(w, "Failed to fetch organization", http.StatusInternalServerError)
+		return
+	}
 	teams := make(map[string][]models.Person)
 	teamNamesSv := make(map[string]*string)
 	for _, profile := range profiles {
@@ -33,7 +32,7 @@ func GetOrganizationEndpoint(w http.ResponseWriter, r *http.Request) {
 		members = append(members, models.ConvertProfileToPerson(profile))
 		teams[profile.Team.TeamName] = members
 	}
-	var groups []models.OrganizationGroup
+	groups := make([]models.OrganizationGroup, 0, len(teams))
 	for teamName, people := range teams {
 		groups = append(groups, models.OrganizationGroup{
 			Name:   teamName,

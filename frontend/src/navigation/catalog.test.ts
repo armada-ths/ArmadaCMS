@@ -33,12 +33,9 @@ describe("navigation catalog", () => {
     const registered = [
       ...appSource.matchAll(/<Resource\s+name="([^"]+)"/g),
     ].map((match) => match[1]);
-    expect(registered).toHaveLength(22);
-    expect(RESOURCE_NAMES).toHaveLength(21);
-    expect(new Set(RESOURCE_NAMES).size).toBe(21);
-    expect([...RESOURCE_NAMES].sort()).toEqual(
-      registered.filter((name) => name !== "lounge-categories").sort(),
-    );
+    const expected = registered.filter((name) => name !== "lounge-categories");
+    expect(new Set(registered).size).toBe(registered.length);
+    expect([...RESOURCE_NAMES].sort()).toEqual(expected.sort());
   });
 
   it("keeps Guest photos on the top level after Dashboard", () => {
@@ -60,7 +57,7 @@ describe("navigation catalog", () => {
     async (permission) => {
       expect(
         getResourceLinks(await accessibleNavigation([permission])),
-      ).toHaveLength(21);
+      ).toHaveLength(RESOURCE_NAMES.length);
     },
   );
 
@@ -104,6 +101,22 @@ describe("navigation catalog", () => {
       expect(links.map((link) => link.resource)).toEqual([resource]);
     },
   );
+
+  it("uses recruitment period permissions for page content", async () => {
+    const links = getResourceLinks(
+      await accessibleNavigation(["recruitmentperiods.view"]),
+    );
+    expect(links.map((link) => link.resource)).toEqual([
+      "recruitmentperiods",
+      "recruitment-page-contents",
+    ]);
+    await expect(
+      authProvider.canAccess!({
+        action: "edit",
+        resource: "recruitment-page-contents",
+      }),
+    ).resolves.toBe(false);
+  });
 
   it("does not show list links for create-only permissions", async () => {
     expect(await accessibleNavigation(["industries.create"])).toEqual([

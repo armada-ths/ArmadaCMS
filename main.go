@@ -42,29 +42,30 @@ import (
 )
 
 var adminClientRouteSegments = map[string]struct{}{
-	"customusers":        {},
-	"profiles":           {},
-	"teams":              {},
-	"programs":           {},
-	"industries":         {},
-	"events":             {},
-	"exhibitors":         {},
-	"employments":        {},
-	"fairdates":          {},
-	"featureflags":       {},
-	"roles":              {},
-	"recruitmentperiods": {},
-	"recruitmentroles":   {},
-	"auditlogs":          {},
-	"highlightcards":     {},
-	"blogposts":          {},
-	"timeline-entries":   {},
-	"timeline-eras":      {},
-	"lounge-items":       {},
-	"lounge-categories":  {},
-	"lounge-orders":      {},
-	"login":              {},
-	"translations":       {},
+	"customusers":               {},
+	"profiles":                  {},
+	"teams":                     {},
+	"programs":                  {},
+	"industries":                {},
+	"events":                    {},
+	"exhibitors":                {},
+	"employments":               {},
+	"fairdates":                 {},
+	"featureflags":              {},
+	"roles":                     {},
+	"recruitmentperiods":        {},
+	"recruitment-page-contents": {},
+	"recruitmentroles":          {},
+	"auditlogs":                 {},
+	"highlightcards":            {},
+	"blogposts":                 {},
+	"timeline-entries":          {},
+	"timeline-eras":             {},
+	"lounge-items":              {},
+	"lounge-categories":         {},
+	"lounge-orders":             {},
+	"login":                     {},
+	"translations":              {},
 }
 
 var buildCommit = "unknown"
@@ -425,6 +426,9 @@ func CreateControllers(mux *mux.Router) *mux.Router {
 	protectedAPI.HandleFunc("/eventromembers", auth.RequirePermission("eventrosync.access", controllers.FetchMembersEventro)).Methods("GET")
 	protectedAPI.HandleFunc("/eventrorecruitments", auth.RequirePermission("eventrosync.access", controllers.FetchRecruitmentsEventro)).Methods("GET")
 	publicAPI.HandleFunc("/recruitment", controllers.GetRecruitment).Methods("GET")
+	protectedAPI.HandleFunc("/recruitment-page-contents", auth.RequirePermission("recruitmentperiods.view", controllers.GetRecruitmentPageContents)).Methods("GET")
+	protectedAPI.HandleFunc("/recruitment-page-contents/{id}", auth.RequirePermission("recruitmentperiods.view", controllers.GetRecruitmentPageContent)).Methods("GET")
+	protectedAPI.HandleFunc("/recruitment-page-contents/{id}", auth.RequirePermission("recruitmentperiods.edit", controllers.UpdateRecruitmentPageContent)).Methods("PUT")
 
 	protectedAPI.HandleFunc("/recruitmentperiods", auth.RequirePermission("recruitmentperiods.view", controllers.GetRecruitmentPeriods)).Methods("GET")
 	protectedAPI.HandleFunc("/recruitmentperiods/{id}", auth.RequirePermission("recruitmentperiods.view", controllers.GetRecruitmentPeriodByID)).Methods("GET")

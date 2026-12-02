@@ -29,7 +29,7 @@ func GetTeams(w http.ResponseWriter, r *http.Request) {
 	var teams []models.Team
 	query := db.DB.Model(&models.Team{})
 
-	query = utils.ApplySearch(query, params.Filter["q"], "id", "team_name", "team_name_sv")
+	query = utils.ApplySearch(query, params.Filter["q"], "id", "team_name", "team_name_sv", "recruitment_description", "recruitment_description_sv")
 	var filterErr error
 	query, filterErr = utils.ApplyColumnFilters(query, params.Filter)
 	if filterErr != nil {
@@ -144,6 +144,17 @@ func UpdateTeam(w http.ResponseWriter, r *http.Request) {
 		updateMap["team_name"] = updates.TeamName
 	}
 	mergeJSONTranslations(rawUpdates, &updates, updateMap)
+	for field, column := range map[string]string{
+		"recruitmentDescription":   "recruitment_description",
+		"recruitmentDescriptionSv": "recruitment_description_sv",
+	} {
+		if value, present := rawUpdates[field]; present {
+			if value == nil {
+				value = ""
+			}
+			updateMap[column] = value
+		}
+	}
 	before := team
 	if err := updateWithAudit(r, "teams", id, before, &team, func(tx *gorm.DB) error {
 		return tx.Model(&team).Updates(updateMap).Error

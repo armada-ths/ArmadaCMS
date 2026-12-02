@@ -11,6 +11,8 @@ type ClearableField = {
 type MultipartRules = {
   clearableFields?: Record<string, ClearableField>;
   blogpostImages?: boolean;
+  jsonFields?: readonly string[];
+  namedFiles?: readonly string[];
 };
 
 // Only fields whose API supports explicit clearing belong in this map.
@@ -29,6 +31,15 @@ const multipartResources: Record<string, MultipartRules> = {
     },
   },
   blogposts: { blogpostImages: true },
+  "recruitment-page-contents": {
+    jsonFields: ["content"],
+    namedFiles: ["pmImageUrl", "testimonialImageUrl"],
+    clearableFields: {
+      pmProfileId: { emptyValue: "" },
+      pmImageUrl: { emptyValue: "", clearEmptyArray: true },
+      testimonialImageUrl: { emptyValue: "", clearEmptyArray: true },
+    },
+  },
   "timeline-entries": {
     clearableFields: { imageUrl: { emptyValue: "", clearEmptyArray: true } },
   },
@@ -98,10 +109,15 @@ export const createMultipartFormData = (
     }
     if (value === null) continue;
 
+    if (rules.jsonFields?.includes(key)) {
+      formData.append(key, JSON.stringify(value));
+      continue;
+    }
+
     assertValidImageUpload(value);
     const rawFile = getRawFileFromValue(value);
     if (rawFile) {
-      formData.append("file", rawFile);
+      formData.append(rules.namedFiles?.includes(key) ? key : "file", rawFile);
       continue;
     }
 

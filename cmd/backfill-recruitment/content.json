@@ -1,0 +1,148 @@
+{
+  "pages": {
+    "pg": {
+      "heading": {
+        "en": "Armada 2027 Project Groups",
+        "sv": "Armadas projektgrupper 2027"
+      },
+      "intro": {
+        "en": "The project group is a dynamic environment where initiative and innovation are the standard and no idea is too big. We grow like a start-up, from about 18 PGs to over 200 engaged students in just 9 months. Our huge scale allows the PG to gain valuable experience handling substantial budgets and leading large organisations, giving them responsibilities they would normally only encounter many years after graduating.\n\nArmada 2027 is organised into three groups, all led by the Project Manager (PM): Business Relations & Events, Fair & Logistics, and Marketing & Communication. Each group has a Group Lead, called Head of Groups (HoG). The HoG is also one of the Heads and holds this role in addition to running their own area.",
+        "sv": "Projektgruppen är en dynamisk miljö där initiativ och innovation är standard och ingen idé är för stor. Vi växer som en startup, från omkring 18 personer i projektgruppen till över 200 engagerade studenter på bara 9 månader. Den stora skalan gör att projektgruppen får värdefull erfarenhet av att hantera stora budgetar och leda stora organisationer, med ansvar som man ofta möter först många år efter examen.\n\nArmada 2027 är organiserat i tre grupper som alla leds av projektledaren (PM): Business Relations & Events, Fair & Logistics och Marketing & Communication. Varje grupp har en gruppledare som kallas Head of Groups (HoG). Gruppledaren är också en av de områdesansvariga (Heads) och har uppdraget vid sidan av ansvaret för sitt eget område."
+      },
+      "rolesIntro": {
+        "en": "Within the groups, the general areas that we work with are:",
+        "sv": "Inom grupperna arbetar vi främst med följande områden:"
+      },
+      "pm": {
+        "role": {
+          "en": "Project Manager, Armada",
+          "sv": "Projektledare, Armada"
+        },
+        "body": {
+          "en": "Hi, my name is {{pmFirstName}} and I’m the project manager for Armada {{backfillYear}}. I’m determined to challenge myself and the rest of the project group in making the best Armada in many years. If you want to know more about my vision or you have any other questions surrounding the project group, [contact me](mailto:{{pmEmail}}) and we’ll grab a coffee!",
+          "sv": "Hej, jag heter {{pmFirstName}} och jag är projektledare för Armada {{backfillYear}}. Jag vill utmana mig själv och resten av projektgruppen att skapa den bästa Armada-mässan på många år. Om du vill veta mer om min vision eller har andra frågor om projektgruppen, [kontakta mig](mailto:{{pmEmail}}) så tar vi en fika!"
+        }
+      },
+      "testimonial": {
+        "name": "Hampus Hallkvist",
+        "role": {
+          "en": "PG23 & PG24 (D-chapter)",
+          "sv": "PG23 & PG24 (Datasektionen)"
+        },
+        "body": {
+          "en": "It’s important for me to be around driven people, and Armada has no shortage of those. You don’t end up here by mistake. It’s an active choice, knowing that you will have to take responsibility and put in the effort. We don’t count the hours we work, we quantify the result we get — it’s this common goal and drive that makes Armada.",
+          "sv": "Det är viktigt för mig att omge mig med drivna människor, och sådana finns det gott om i Armada. Man hamnar inte här av misstag. Det är ett aktivt val där man vet att man behöver ta ansvar och anstränga sig. Vi räknar inte timmarna vi arbetar, utan resultaten vi når. Det är det gemensamma målet och drivet som gör Armada."
+        }
+      },
+      "faq": [
+        {
+          "id": "pg-work",
+          "question": {
+            "en": "How much work is it to be part of the project group?",
+            "sv": "Hur mycket arbete innebär det att vara med i projektgruppen?"
+          },
+          "answer": {
+            "en": "It is definitely a major commitment, like heading up a reception or being chairperson of the board at a student organization. We are all students who want to manage school though and some people are able to work part time at the same time. However, you will have much more fun if you see Armada as your main commitment outside of school.",
+            "sv": "Det är ett stort åtagande, ungefär som att leda en mottagning eller vara ordförande i en studentorganisation. Samtidigt är vi alla studenter som vill klara skolan, och vissa kan även arbeta deltid samtidigt. Du kommer däremot ha mycket roligare om du ser Armada som ditt främsta engagemang utanför skolan."
+          }
+        },
+        {
+          "id": "pg-benefits",
+          "question": {
+            "en": "What benefits do you get for being part of the project group?",
+            "sv": "Vilka förmåner får man av att vara med i projektgruppen?"
+          },
+          "answer": {
+            "en": "We have access to the Armada Office on the third floor in Nymble. We work, study and have AW:s here. We have some PG merch, go on some trips together and visit companies on events. Most of all, we get really close striving together towards making every year the best yet. You can find some behind the scenes on our [TikTok](https://tiktok.com/@ths.armada)",
+            "sv": "Vi har tillgång till Armada Office på tredje våningen i Nymble. Här arbetar vi, pluggar och har AW. Vi har PG-merch, åker på resor tillsammans och besöker företag på event. Framför allt blir vi väldigt nära när vi tillsammans strävar efter att göra varje år till det bästa hittills. Du kan hitta bakom kulisserna-material på vår [TikTok](https://tiktok.com/@ths.armada)"
+          }
+        },
+        {
+          "id": "pg-qualify",
+          "question": {
+            "en": "Do I need to have been part of Armada before to qualify?",
+            "sv": "Måste jag ha varit med i Armada tidigare för att kvalificera mig?"
+          },
+          "answer": {
+            "en": "No. There are a lot of other experiences that can qualify you as well, such as being part of other career fairs, student organizations or previous work experience etc. The most important thing is commitment and that you want to work on your leadership skills.",
+            "sv": "Nej. Det finns många andra erfarenheter som kan kvalificera dig, till exempel andra arbetsmarknadsmässor, studentorganisationer eller tidigare arbetslivserfarenhet. Det viktigaste är engagemang och att du vill utveckla ditt ledarskap."
+          }
+        }
+      ]
+    },
+    "ot": {
+      "lead": {
+        "en": "The Operations Team turns the plans for Armada into reality. As a team leader you lead hosts, and as a coordinator you take responsibility for a specific area.",
+        "sv": "Operations Team gör Armadas planer till verklighet. Som teamledare leder du värdar och som koordinator ansvarar du för ett särskilt område."
+      },
+      "intro": {
+        "en": "Armada is a rapidly growing organization that goes from 1 person to over 200 each year. Now you have the chance to be part of this amazing community of ambitious people who want to create something amazing: A huge career fair for all students at KTH!\n\nAs a volunteer in Armada you get to be a part of a super important project that really helps the students at KTH find their dream employer. Doing this, you get valuable experience and learn soft skills that will help you in the future, and you get to meet amazing new people outside your chapter and make new friends.\n\nYou also get some material benefits, such as:\n\n- Spot at the Grand Banquet - the fanciest student party on KTH. Previous locations have been Münchenbryggeriet, Globen and Berns.\n- Armada merch.\n- Teambuildings together with your team.\n- Big kick-out event after the fair. Previous events have been for example a cruise.\n\nBelow you can read more about different roles or you can get to know the Armada organization better [here](/about). If you have any questions you are welcome to contact our [Head of Human Resources](mailto:{{hrEmail}}).",
+        "sv": "Armada är en snabbt växande organisation som går från 1 person till över 200 varje år. Nu har du chansen att bli en del av en fantastisk gemenskap av ambitiösa människor som vill skapa något stort: en arbetsmarknadsmässa för alla studenter på KTH.\n\nSom volontär i Armada får du vara en del av ett viktigt projekt som hjälper KTH-studenter att hitta sin drömarbetsgivare. Du får värdefull erfarenhet, utvecklar mjuka färdigheter som hjälper dig i framtiden och träffar nya människor utanför din sektion.\n\nDu får också några materiella förmåner, till exempel:\n\n- Plats på Armadas bankett - den finaste sittningen på KTH. Tidigare år har banketten ägt rum på platser som Münchenbryggeriet, Globen och Berns.\n- Armada-merch.\n- Teambuilding tillsammans med ditt team.\n- Stort avslutningsevent efter mässan. Tidigare år har detta till exempel varit en kryssning.\n\nNedan kan du läsa mer om olika roller eller lära känna Armada-organisationen bättre [här](/about). Om du har frågor är du välkommen att kontakta vår [Head of Human Resources](mailto:{{hrEmail}})."
+      },
+      "rolesIntro": {
+        "en": "The Operations Team (OT) consists of two types of roles, both essential to the project but with different focuses during the fair:\n\n**Team Leader:** You lead and manage a group of hosts. In addition to your planning responsibilities, you are responsible for delegating tasks, motivating your team, and overseeing their work during the fair.\n\n**Coordinator:** You are a specialist. Your focus is on independent planning, technical execution, or data management. While you do not lead a team of hosts, you collaborate closely across the organization to ensure your specific area runs smoothly.",
+        "sv": "Operations Team består av två typer av roller, båda viktiga för projektet men med olika fokus under mässan:\n\n**Teamledare:** Du leder och ansvarar för en grupp värdar. Utöver planeringen ansvarar du för att delegera uppgifter, motivera teamet och följa upp deras arbete under mässan.\n\n**Koordinator:** Du är specialist. Ditt fokus ligger på självständig planering, tekniskt genomförande eller datahantering. Även om du inte leder ett värdteam samarbetar du nära med organisationen för att se till att ditt område fungerar smidigt."
+      },
+      "faq": [
+        {
+          "id": "ot-work",
+          "question": {
+            "en": "How much work is it to be part of the Operations Team?",
+            "sv": "Hur mycket arbete innebär det att vara med i Operations Team?"
+          },
+          "answer": {
+            "en": "Most OT roles take 1–5 hours per week. The workload varies by role and typically increases before and during the fair. Everyone in Armada is expected to take part in the Construction Weekend before the fair.",
+            "sv": "De flesta OT-roller tar 1–5 timmar i veckan. Arbetsbelastningen varierar mellan roller och ökar vanligtvis inför och under mässan. Alla i Armada förväntas delta i bygghelgen före mässan."
+          }
+        }
+      ]
+    },
+    "host": {
+      "intro": {
+        "en": "Armada is a rapidly growing organization that goes from 1 person to over 200 each year. Now you have the chance to be part of this amazing community of ambitious people who want to create something amazing: A huge career fair for all students at KTH!\n\nAs a volunteer in Armada you get to be a part of a super important project that really helps the students at KTH find their dream employer. Doing this, you get valuable experience and learn soft skills that will help you in the future, and you get to meet amazing new people outside your chapter and make new friends.\n\nYou also get some material benefits, such as:\n\n- Spot at the Grand Banquet - the fanciest student party on KTH. Previous locations have been Münchenbryggeriet, Globen and Berns.\n- Armada merch.\n- Teambuildings together with your team.\n- Big kick-out event after the fair. Previous events have been for example a cruise.\n\nBelow you can read more about different roles or you can get to know the Armada organization better [here](/about). If you have any questions you are welcome to contact our [Head of Human Resources](mailto:{{hrEmail}}).",
+        "sv": "Armada är en snabbt växande organisation som går från 1 person till över 200 varje år. Nu har du chansen att bli en del av en fantastisk gemenskap av ambitiösa människor som vill skapa något stort: en arbetsmarknadsmässa för alla studenter på KTH.\n\nSom volontär i Armada får du vara en del av ett viktigt projekt som hjälper KTH-studenter att hitta sin drömarbetsgivare. Du får värdefull erfarenhet, utvecklar mjuka färdigheter som hjälper dig i framtiden och träffar nya människor utanför din sektion.\n\nDu får också några materiella förmåner, till exempel:\n\n- Plats på Armadas bankett - den finaste sittningen på KTH. Tidigare år har banketten ägt rum på platser som Münchenbryggeriet, Globen och Berns.\n- Armada-merch.\n- Teambuilding tillsammans med ditt team.\n- Stort avslutningsevent efter mässan. Tidigare år har detta till exempel varit en kryssning.\n\nNedan kan du läsa mer om olika roller eller lära känna Armada-organisationen bättre [här](/about). Om du har frågor är du välkommen att kontakta vår [Head of Human Resources](mailto:{{hrEmail}})."
+      },
+      "faq": [
+        {
+          "id": "host-time",
+          "question": {
+            "en": "How much time do I need to dedicate as a host for THS Armada?",
+            "sv": "Hur mycket tid behöver jag lägga som värd för THS Armada?"
+          },
+          "answer": {
+            "en": "The actual workload varies depending on your role as a host, but the rough estimates would be:\n\n- **October:** 1-3 hours per week for team-building activities, meetings, and planning.\n- **November:** 3-8 hours per week as the workload gradually increases to complete assigned tasks.\n- **Construction Weekend (14-15 Nov):** Full-day availability is required for construction activities.\n- **Fair Days ({{fairDates}}):** Full-day availability is required, depending on your role.",
+            "sv": "Den faktiska arbetsbelastningen varierar beroende på din roll som värd, men ungefärliga uppskattningar är:\n\n- **Oktober:** 1-3 timmar per vecka för teambuilding, möten och planering.\n- **November:** 3-8 timmar per vecka när arbetsbelastningen gradvis ökar för att slutföra tilldelade uppgifter.\n- **Bygghelgen (14–15 nov):** Heldagstillgänglighet krävs för byggaktiviteter.\n- **Mässdagar ({{fairDates}}):** Heldagstillgänglighet krävs, beroende på din roll."
+          }
+        },
+        {
+          "id": "host-process",
+          "question": {
+            "en": "What does the recruitment process look like?",
+            "sv": "Hur ser rekryteringsprocessen ut?"
+          },
+          "answer": {
+            "en": "After you've submitted your application, we will invite you to a digital interview that will take about 20 minutes. After we have interviewed all candidates, we will start the selection process and get back to you before September 22nd. If you get accepted, you will join the great Host Kick-off on September 27th.",
+            "sv": "När du har skickat in din ansökan bjuder vi in dig till en digital intervju som tar ungefär 20 minuter. När vi har intervjuat alla kandidater börjar urvalsprocessen och vi återkommer före den 22 september. Om du blir antagen deltar du i Host Kick-off den 27 september."
+          }
+        }
+      ]
+    }
+  },
+  "teams": [
+    {
+      "name": "Business Relations & Events",
+      "en": "Armada's core focus is creating experiences that bring students and industry together. From events that spark ideas and connections, to seamless interactions between students and company representatives at the banquet, every aspect is designed to deliver a feeling of quality for our customers.",
+      "sv": "Armadas kärnfokus är att skapa upplevelser som för samman studenter och näringsliv. Från event som väcker idéer och kontakter till smidiga möten mellan studenter och företagsrepresentanter på banketten är varje del utformad för att ge våra kunder en känsla av kvalitet."
+    },
+    {
+      "name": "Fair & Logistics",
+      "en": "Armada is a huge apparatus with 20 000 fair visits, two locations and a lot of logistical challenges. This requires months of planning, a robust organisation with incisive leadership and creative solutions. These elements ensure that every part of the fair runs seamlessly and has an impressive impact on visitors.",
+      "sv": "Armada är ett stort arrangemang med 20 000 mässbesök, två platser och många logistiska utmaningar. Det kräver månader av planering, en robust organisation med tydligt ledarskap och kreativa lösningar. Dessa delar säkerställer att varje del av mässan fungerar smidigt och gör starkt intryck på besökarna."
+    },
+    {
+      "name": "Marketing & Communications",
+      "en": "Our fair, events and organisation needs strong marketing to reach the right students and companies, securing both engagement and lasting relationships year after year. Our marketing PG's are not just web developers, designers and content creators, they are also sharp strategists keeping Armada's goals at the center of everything they do.",
+      "sv": "Vår mässa, våra event och vår organisation behöver stark marknadsföring för att nå rätt studenter och företag och skapa engagemang och långsiktiga relationer år efter år. Våra marknadsföringsansvariga i projektgruppen är inte bara webbutvecklare, designers och innehållsskapare, utan också skarpa strateger som håller Armadas mål i centrum."
+    }
+  ]
+}

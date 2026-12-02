@@ -45,15 +45,22 @@ type recruitmentRoleResponse struct {
 	Description   string  `json:"description"`
 }
 
+type recruitmentGroupDescription struct {
+	En *string `json:"en"`
+	Sv *string `json:"sv"`
+}
+
 type recruitmentResponse struct {
-	RecruitmentType *models.RecruitmentType              `json:"recruitmentType" enums:"host,ot,pg"`
-	NameSv          *string                              `json:"nameSv,omitempty"`
-	GroupNamesSv    map[string]string                    `json:"groupNamesSv,omitempty"`
-	Name            string                               `json:"name"`
-	Link            string                               `json:"link"`
-	StartDate       string                               `json:"start_date"`
-	EndDate         string                               `json:"end_date"`
-	Groups          map[string][]recruitmentRoleResponse `json:"groups"`
+	PageContent       *recruitmentPageResponse               `json:"pageContent,omitempty"`
+	GroupDescriptions map[string]recruitmentGroupDescription `json:"groupDescriptions,omitempty"`
+	RecruitmentType   *models.RecruitmentType                `json:"recruitmentType" enums:"host,ot,pg"`
+	NameSv            *string                                `json:"nameSv,omitempty"`
+	GroupNamesSv      map[string]string                      `json:"groupNamesSv,omitempty"`
+	Name              string                                 `json:"name"`
+	Link              string                                 `json:"link"`
+	StartDate         string                                 `json:"start_date"`
+	EndDate           string                                 `json:"end_date"`
+	Groups            map[string][]recruitmentRoleResponse   `json:"groups"`
 }
 
 // FetchRecruitmentsEventro syncs recruitment data from the Eventro API.
@@ -118,6 +125,14 @@ func GetRecruitment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := mapRecruitmentPeriodToResponse(*selected)
+	if selected.RecruitmentType != nil && selected.RecruitmentType.Valid() {
+		var err error
+		response.PageContent, err = findRecruitmentPageContent(*selected.RecruitmentType)
+		if err != nil {
+			http.Error(w, "failed to fetch recruitment page content", http.StatusInternalServerError)
+			return
+		}
+	}
 	if err := json.NewEncoder(w).Encode(response); err != nil {
 		http.Error(w, "failed to encode recruitment response", http.StatusInternalServerError)
 	}
@@ -423,11 +438,15 @@ func selectRecruitmentPeriod(periods []models.RecruitmentPeriod, now time.Time) 
 func mapRecruitmentPeriodToResponse(period models.RecruitmentPeriod) recruitmentResponse {
 	groups := map[string][]recruitmentRoleResponse{}
 	groupNamesSv := map[string]string{}
+	groupDescriptions := map[string]recruitmentGroupDescription{}
 
 	for _, role := range period.Roles {
 		teamName := ""
 		if role.Team != nil {
 			teamName = strings.TrimSpace(role.Team.TeamName)
+			if teamName != "" && (role.Team.RecruitmentDescription != nil || role.Team.RecruitmentDescriptionSv != nil) {
+				groupDescriptions[teamName] = recruitmentGroupDescription{En: role.Team.RecruitmentDescription, Sv: role.Team.RecruitmentDescriptionSv}
+			}
 			if role.Team.TeamNameSv != nil {
 				groupNamesSv[teamName] = *role.Team.TeamNameSv
 			}
@@ -452,13 +471,14 @@ func mapRecruitmentPeriodToResponse(period models.RecruitmentPeriod) recruitment
 	}
 
 	return recruitmentResponse{
-		RecruitmentType: period.RecruitmentType,
-		Name:            period.Name,
-		NameSv:          period.NameSv,
-		GroupNamesSv:    groupNamesSv,
-		Link:            period.Link,
-		StartDate:       startDate,
-		EndDate:         endDate,
-		Groups:          groups,
+		RecruitmentType:   period.RecruitmentType,
+		Name:              period.Name,
+		NameSv:            period.NameSv,
+		GroupNamesSv:      groupNamesSv,
+		GroupDescriptions: groupDescriptions,
+		Link:              period.Link,
+		StartDate:         startDate,
+		EndDate:           endDate,
+		Groups:            groups,
 	}
 }

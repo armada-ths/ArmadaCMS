@@ -4573,6 +4573,148 @@ const docTemplate = `{
                 }
             }
         },
+        "/recruitment-page-contents": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "recruitment-page-contents"
+                ],
+                "summary": "List recruitment page content",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Pagination range",
+                        "name": "range",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.RecruitmentPageContent"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/recruitment-page-contents/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "recruitment-page-contents"
+                ],
+                "summary": "Get recruitment page content",
+                "parameters": [
+                    {
+                        "enum": [
+                            "pg",
+                            "ot",
+                            "host"
+                        ],
+                        "type": "string",
+                        "description": "Recruitment variant",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.RecruitmentPageContent"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "recruitment-page-contents"
+                ],
+                "summary": "Update recruitment page content",
+                "parameters": [
+                    {
+                        "enum": [
+                            "pg",
+                            "ot",
+                            "host"
+                        ],
+                        "type": "string",
+                        "description": "Recruitment variant",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON recruitment editorial content",
+                        "name": "content",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Organizational profile ID",
+                        "name": "pmProfileId",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Project manager image override",
+                        "name": "pmImageUrl",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Testimonial image",
+                        "name": "testimonialImageUrl",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.RecruitmentPageContent"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid recruitment content",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/recruitmentperiods": {
             "get": {
                 "security": [
@@ -6538,6 +6680,49 @@ const docTemplate = `{
                 }
             }
         },
+        "controllers.recruitmentGroupDescription": {
+            "type": "object",
+            "properties": {
+                "en": {
+                    "type": "string"
+                },
+                "sv": {
+                    "type": "string"
+                }
+            }
+        },
+        "controllers.recruitmentPageResponse": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "$ref": "#/definitions/models.RecruitmentEditorial"
+                },
+                "id": {
+                    "enum": [
+                        "pg",
+                        "ot",
+                        "host"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.RecruitmentType"
+                        }
+                    ]
+                },
+                "pmImageUrl": {
+                    "type": "string"
+                },
+                "pmProfile": {
+                    "$ref": "#/definitions/models.Person"
+                },
+                "pmProfileId": {
+                    "type": "integer"
+                },
+                "testimonialImageUrl": {
+                    "type": "string"
+                }
+            }
+        },
         "controllers.recruitmentPeriodPayload": {
             "type": "object",
             "properties": {
@@ -6579,6 +6764,12 @@ const docTemplate = `{
                 "end_date": {
                     "type": "string"
                 },
+                "groupDescriptions": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/controllers.recruitmentGroupDescription"
+                    }
+                },
                 "groupNamesSv": {
                     "type": "object",
                     "additionalProperties": {
@@ -6602,6 +6793,9 @@ const docTemplate = `{
                 },
                 "nameSv": {
                     "type": "string"
+                },
+                "pageContent": {
+                    "$ref": "#/definitions/controllers.recruitmentPageResponse"
                 },
                 "recruitmentType": {
                     "enum": [
@@ -7431,6 +7625,89 @@ const docTemplate = `{
                 }
             }
         },
+        "models.RecruitmentCopy": {
+            "type": "object",
+            "properties": {
+                "en": {
+                    "type": "string"
+                },
+                "sv": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.RecruitmentEditorial": {
+            "type": "object",
+            "properties": {
+                "faq": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.RecruitmentFAQItem"
+                    }
+                },
+                "heading": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "intro": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "lead": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "pm": {
+                    "$ref": "#/definitions/models.RecruitmentPersonContent"
+                },
+                "rolesIntro": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "testimonial": {
+                    "$ref": "#/definitions/models.RecruitmentPersonContent"
+                }
+            }
+        },
+        "models.RecruitmentFAQItem": {
+            "type": "object",
+            "properties": {
+                "answer": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "question": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                }
+            }
+        },
+        "models.RecruitmentPageContent": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "$ref": "#/definitions/models.RecruitmentEditorial"
+                },
+                "id": {
+                    "enum": [
+                        "pg",
+                        "ot",
+                        "host"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/models.RecruitmentType"
+                        }
+                    ]
+                },
+                "pmImageUrl": {
+                    "type": "string"
+                },
+                "pmProfileId": {
+                    "type": "integer"
+                },
+                "testimonialImageUrl": {
+                    "type": "string"
+                }
+            }
+        },
         "models.RecruitmentPeriod": {
             "type": "object",
             "properties": {
@@ -7472,6 +7749,20 @@ const docTemplate = `{
                 },
                 "startDate": {
                     "type": "string"
+                }
+            }
+        },
+        "models.RecruitmentPersonContent": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/models.RecruitmentCopy"
                 }
             }
         },
@@ -7547,6 +7838,12 @@ const docTemplate = `{
             "properties": {
                 "id": {
                     "type": "integer"
+                },
+                "recruitmentDescription": {
+                    "type": "string"
+                },
+                "recruitmentDescriptionSv": {
+                    "type": "string"
                 },
                 "team_name": {
                     "type": "string"

@@ -39,6 +39,7 @@ export const RESOURCE_LABELS = {
   profiles: "Profiles",
   teams: "Teams",
   recruitmentperiods: "Recruitment periods",
+  "recruitment-page-contents": "Page content",
   recruitmentroles: "Recruitment roles",
   customusers: "Users",
   roles: "Roles",
@@ -179,6 +180,7 @@ export const NAVIGATION: readonly NavigationNode[] = [
     Icon: Badge,
     children: [
       resource("recruitmentperiods", DateRange),
+      resource("recruitment-page-contents", Article),
       resource("recruitmentroles", Badge),
     ],
   },

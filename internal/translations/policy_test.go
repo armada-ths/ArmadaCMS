@@ -30,7 +30,7 @@ func TestRegistryCoversPublishedTranslations(t *testing.T) {
 			count++
 		}
 	}
-	if len(Resources) != 15 || count != 27 {
+	if len(Resources) != 15 || count != 28 {
 		t.Fatalf("resources=%d fields=%d", len(Resources), count)
 	}
 	r, _ := Find("exhibitors")
