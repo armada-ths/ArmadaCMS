@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -123,7 +124,11 @@ func UpdateRecruitmentPageContent(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid recruitment content", http.StatusBadRequest)
 		return
 	}
-	defer r.MultipartForm.RemoveAll()
+	defer func() {
+		if err := r.MultipartForm.RemoveAll(); err != nil {
+			log.Printf("Failed to remove recruitment page multipart temporary files: %v", err)
+		}
+	}()
 
 	fields := r.MultipartForm.Value
 	updates := make(map[string]any)

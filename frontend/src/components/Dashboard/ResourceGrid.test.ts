@@ -32,14 +32,17 @@ beforeEach(() => {
 });
 
 describe("dashboard resource navigation", () => {
-  it("shows all 21 resources and translation review, with Guest photos first", () => {
+  it("shows all resources and translation review, with Guest photos first", () => {
     const html = render();
-    expect(html.match(/href="\/admin\//g)).toHaveLength(22);
+    expect(html.match(/href="\/admin\//g)).toHaveLength(
+      RESOURCE_NAMES.length + 1,
+    );
     expect(html).toContain('href="/admin/translations"');
+    expect(html).toContain('href="/admin/recruitment-page-contents"');
     expect(html.indexOf('href="/admin/photoevents"')).toBeLessThan(
       html.indexOf('href="/admin/exhibitors"'),
     );
-    expect(html.match(/0 entries/g)).toHaveLength(21);
+    expect(html.match(/0 entries/g)).toHaveLength(RESOURCE_NAMES.length);
     expect(html).toContain("Fair &amp; events");
     expect(html).toContain("History timeline");
     expect(getAccess).toHaveBeenCalledWith({
@@ -61,7 +64,9 @@ describe("dashboard resource navigation", () => {
     expect(html).toContain('href="/admin/photoevents"');
     expect(html).toContain('href="/admin/events"');
     expect(html).toContain("7 entries");
-    expect(html.match(/href="\/admin\//g)).toHaveLength(22);
+    expect(html.match(/href="\/admin\//g)).toHaveLength(
+      RESOURCE_NAMES.length + 1,
+    );
     expect(html).toContain('href="/admin/translations"');
   });
 

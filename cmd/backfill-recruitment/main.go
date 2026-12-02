@@ -154,7 +154,7 @@ func backfillPage(tx *gorm.DB, page models.RecruitmentPageContent, content model
 			if err != nil {
 				return err
 			}
-			defer image.Close()
+			defer func() { _ = image.Close() }()
 			info, err := image.Stat()
 			if err != nil {
 				return err
